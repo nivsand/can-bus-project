@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <title>CAN Bus Slave Generator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="app-header">
+      <h1>CAN Bus Slave Generator</h1>
+      <p class="subtitle">Create a configured Slave firmware project without editing code manually.</p>
+    </header>
+
+    <main class="layout">
+      <section class="main-column">
+        <div class="card">
+          <h2 class="card-title">Project locations</h2>
+
+          <div class="field-row">
+            <label>Source firmware project</label>
+            <div class="path-picker">
+              <input type="text" id="sourcePathInput" readonly />
+              <button type="button" id="browseSourceBtn" class="btn btn-secondary">Choose…</button>
+            </div>
+            <p class="hint">This must be the current <code>CanBusSlave_next_gen</code> project. It is always copied fresh, never edited.</p>
+          </div>
+
+          <div class="field-row">
+            <label>Save generated projects to</label>
+            <div class="path-picker">
+              <input type="text" id="outputPathInput" readonly />
+              <button type="button" id="browseOutputBtn" class="btn btn-secondary">Choose…</button>
+            </div>
+          </div>
+
+          <details class="advanced">
+            <summary>Advanced: fixed hardware configuration</summary>
+            <div class="advanced-body">
+              <p>These values are fixed by the working Slave prototype wiring and are not editable here.</p>
+              <ul>
+                <li>CAN TX: GPIO22 &nbsp;·&nbsp; CAN RX: GPIO21 &nbsp;·&nbsp; CAN speed: 25 kbps</li>
+                <li>Device output pins: GPIO33, GPIO25, GPIO26, GPIO27, GPIO13</li>
+                <li>Device current sensor pins: GPIO36, GPIO39, GPIO34, GPIO35, GPIO32</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+
+        <div id="slavesContainer"></div>
+
+        <button type="button" id="addSlaveBtn" class="btn btn-add">+ Add Slave</button>
+      </section>
+
+      <aside class="summary-column">
+        <div class="card summary-card">
+          <h2 class="card-title">Summary</h2>
+          <div id="summaryList" class="summary-list"></div>
+
+          <button type="button" id="createBtn" class="btn btn-primary btn-large">Create</button>
+
+          <div class="config-file-actions">
+            <button type="button" id="saveConfigBtn" class="btn btn-link">Save Configuration</button>
+            <button type="button" id="loadConfigBtn" class="btn btn-link">Load Configuration</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <section id="successScreen" class="success-screen hidden">
+      <div class="success-card">
+        <div class="success-icon">✓</div>
+        <h2>Slave projects created</h2>
+        <div id="successList" class="success-list"></div>
+        <button type="button" id="createAnotherBtn" class="btn btn-primary">Create another configuration</button>
+      </div>
+    </section>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <template id="slaveCardTemplate">
+    <div class="card slave-card" data-role="slave-card">
+      <div class="slave-card-header" data-role="slave-header">
+        <div class="slave-header-text">
+          <span class="slave-chevron" data-role="chevron">▾</span>
+          <strong data-role="slave-title">New Slave</strong>
+        </div>
+        <button type="button" class="btn btn-danger-outline" data-role="remove-slave">Remove</button>
+      </div>
+
+      <div class="slave-card-body" data-role="slave-body">
+        <div class="field-grid">
+          <div class="field-row">
+            <label>Slave Name</label>
+            <input type="text" data-role="slaveName" placeholder="e.g. Front Controller" />
+            <p class="field-error" data-role="error-slaveName"></p>
+          </div>
+          <div class="field-row">
+            <label>Slave ID</label>
+            <input type="number" min="1" max="99" step="1" data-role="slaveId" />
+            <p class="field-error" data-role="error-slaveId"></p>
+          </div>
+          <div class="field-row">
+            <label>Number of active devices</label>
+            <input type="number" min="1" max="5" step="1" data-role="deviceCount" />
+            <p class="field-error" data-role="error-deviceCount"></p>
+          </div>
+        </div>
+
+        <div class="devices-list" data-role="devices-list"></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="deviceCardTemplate">
+    <div class="device-card" data-role="device-card">
+      <div class="device-card-title" data-role="device-title">Device 1</div>
+      <div class="field-grid device-grid">
+        <div class="field-row">
+          <label>Name</label>
+          <input type="text" data-role="deviceName" placeholder="e.g. Front Lights" />
+          <p class="field-error" data-role="error-deviceName"></p>
+        </div>
+        <div class="field-row">
+          <label>Current limit (A)</label>
+          <input type="number" min="0" step="0.1" data-role="deviceCurrent" />
+          <p class="field-error" data-role="error-deviceCurrent"></p>
+        </div>
+        <div class="field-row">
+          <label>Default startup state</label>
+          <div class="toggle-group" data-role="deviceState">
+            <button type="button" class="toggle-btn" data-value="off">OFF</button>
+            <button type="button" class="toggle-btn" data-value="on">ON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

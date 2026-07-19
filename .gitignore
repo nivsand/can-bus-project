@@ -1,0 +1,55 @@
+# This is a whitelist .gitignore: the Arduino sketchbook root holds many
+# unrelated sketches and the shared libraries/ folder that are NOT part of
+# this repo. Everything is ignored by default; only the CAN-bus project
+# folders are explicitly re-included below.
+/*
+
+!/CanBusScreen_next_gen_master/
+!/CanBusSlave_next_gen/
+!/SlaveConfigGenerator/
+!/Documentation/
+!/README.md
+!/.gitignore
+
+# ---------------------------------------------------------------------------
+# Re-ignore generated/heavy content inside the whitelisted project folders
+# ---------------------------------------------------------------------------
+
+# Arduino IDE / arduino-cli build output
+build/
+**/build/
+*.hex
+*.bin
+*.elf
+*.map
+*.o
+*.d
+*.eep
+
+# PlatformIO
+.pio/
+**/.pio/
+
+# Editor/IDE
+.vscode/
+**/.vscode/
+.idea/
+**/.idea/
+
+# Arduino IDE temporary/backup files
+*~
+*.orig
+*.bak
+.~*
+*.ino.cpp
+
+# Node (SlaveConfigGenerator)
+**/node_modules/
+**/dist/
+**/npm-debug.log*
+
+# OS files
+.DS_Store
+**/.DS_Store
+Thumbs.db
+**/Thumbs.db
